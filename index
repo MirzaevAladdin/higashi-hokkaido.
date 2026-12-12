@@ -114,16 +114,6 @@
     transition: opacity .35s, visibility .35s, transform .35s;
   }
   .mobile-menu.open { opacity: 1; visibility: visible; transform: translateY(0); }
-  /* The close control must live inside the overlay: nav is in a lower stacking layer. */
-  .mobile-menu-close {
-    position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right));
-    z-index: 1003; display: flex; align-items: center; justify-content: center;
-    width: 46px; height: 46px; border: 1px solid rgba(255,255,255,.35);
-    border-radius: 50%; background: rgba(255,255,255,.08); color: #fff;
-    font: 300 30px/1 Arial, sans-serif; cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .mobile-menu-close:active { background: rgba(255,255,255,.2); }
   .mobile-menu a {
     color: rgba(255,255,255,.85); text-decoration: none;
     font-family: 'Cormorant Garamond', serif;
@@ -1343,8 +1333,7 @@ body.destination-modal-open{overflow:hidden}
   </div>
 </nav>
 
-<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-  <button class="mobile-menu-close" type="button" onclick="closeMobileMenu()" aria-label="メニューを閉じる">×</button>
+<div class="mobile-menu" id="mobileMenu">
   <a href="#about" onclick="closeMobileMenu()">東北海道について</a>
   <a href="#seasons" onclick="closeMobileMenu()">見どころ</a>
   <a href="#experiences" onclick="closeMobileMenu()">体験</a>
@@ -1823,23 +1812,14 @@ function toggleMobileMenu() {
   const menu = document.getElementById('mobileMenu');
   const btn = document.getElementById('navToggle');
   const isOpen = menu.classList.toggle('open');
-  menu.setAttribute('aria-hidden', String(!isOpen));
   btn.classList.toggle('open', isOpen);
-  btn.setAttribute('aria-expanded', String(isOpen));
   document.body.style.overflow = isOpen ? 'hidden' : '';
 }
 function closeMobileMenu() {
-  const menu = document.getElementById('mobileMenu');
-  const btn = document.getElementById('navToggle');
-  menu.classList.remove('open');
-  menu.setAttribute('aria-hidden', 'true');
-  btn.classList.remove('open');
-  btn.setAttribute('aria-expanded', 'false');
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('navToggle').classList.remove('open');
   document.body.style.overflow = '';
 }
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeMobileMenu();
-});
 window.addEventListener('resize', () => {
   if (window.innerWidth > 900) closeMobileMenu();
 });
@@ -1891,7 +1871,7 @@ window.addEventListener('resize', () => {
     setTimeout(() => {
       iframe.src = url;
       iframe.onload = () => { iframe.style.opacity = '1'; };
-      // Fallback in case onload doesn't fire
+     
       setTimeout(() => { iframe.style.opacity = '1'; }, 1500);
     }, 300);
   }
@@ -2214,7 +2194,7 @@ function setLang(l) {
   setText('.hero-eyebrow',d.eyebrow); setText('.hero-title',d.title); setText('.hero-subtitle',d.sub); setText('.play-btn span',d.play); setText('.scroll-text',d.scroll);
   setText('.about-text h2 .ja',d.aboutTitle); setText('.about-text h2',d.aboutEn, false); const h2=document.querySelector('.about-text h2'); if(h2){h2.innerHTML=`<span class="ja">${d.aboutTitle}</span>${d.aboutEn}`;}
   setAllText('.about-text p',[d.aboutP1,d.aboutP2]); setText('.about-link',d.explore); if(document.querySelector('.about-link')) document.querySelector('.about-link').innerHTML=d.explore+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-  /* Seasons: every visible label follows the selected language; no Japanese/English duplicates remain. */
+  
   applyDestinationLanguage(l);
   setText('.seasons-header h2',d.seasonsTitle);
   setText('.seasons-header p',d.seasonsDesc);
@@ -2261,9 +2241,7 @@ async function loadWeather(){
 setInterval(loadWeather,10*60*1000);
 window.addEventListener('load',()=>{ setLang('ja'); loadWeather(); });
 
-// Keep the hero title position stable when returning to the home page.
-// The original parallax code overwrote the CSS offset at scrollY=0, which
-// caused the headline to jump too high after navigating back from another page.
+
 function getHeroBaseOffset() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -2325,8 +2303,7 @@ resetHeroVisual();
     });
 
     document.body.classList.add('page-mode');
-    // Always start each tab at its own top and restore the hero's original
-    // vertical position before the browser paints the new page.
+  
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     const heroContent = document.querySelector('.hero-content');
     if (heroContent) {
@@ -2342,12 +2319,11 @@ resetHeroVisual();
       }
     }
 
-    // Close mobile menu if the original site has one.
+    
     const mobileMenu = document.getElementById('mobileMenu');
     if (mobileMenu) mobileMenu.classList.remove('open', 'active');
   }
 
-  // Intercept only the six site navigation links (and logo/home link).
   navLinks.forEach(link => {
     const target = link.getAttribute('href').replace('#', '');
     if (!validPages.has(target)) return;
@@ -2360,7 +2336,7 @@ resetHeroVisual();
   window.addEventListener('popstate', () => setActivePage(pageFromHash(), false));
   window.addEventListener('hashchange', () => setActivePage(pageFromHash(), false));
 
-  // Start on the requested page, or Home if no tab was specified.
+  
   setActivePage(pageFromHash(), false);
 })();
 </script>
@@ -2417,7 +2393,7 @@ document.getElementById('destination-gallery-lightbox').addEventListener('click'
 <script id="eastern-hokkaido-content-fix">
 (function(){
 const P = {"places": [{"key": "place-0", "name": "愛冠岬", "area": "厚岸町", "q": "愛冠岬 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Akkeshi_Bay.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-1", "name": "湖畔展望台", "area": "弟子屈町・摩周湖", "q": "湖畔展望台 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/View_from_Lake_Mash%C5%AB_Observatory_-_Sep_10%2C_2007.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-2", "name": "尻羽岬", "area": "釧路町", "q": "尻羽岬 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/140828_Cape_Puyuni_Hokkaido_Japan02s5.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-3", "name": "知床峠展望台", "area": "斜里町・羅臼町", "q": "知床峠展望台 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/140828_Otoko-no-namida_Shiretoko_Peninsula_Hokkaido_Japan01s5.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-4", "name": "野付半島", "area": "別海町", "q": "野付半島 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-5", "name": "トドワラ", "area": "野付半島", "q": "トドワラ 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-6", "name": "オシンコシンの滝", "area": "斜里町・知床", "q": "オシンコシンの滝 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-7", "name": "神威岩", "area": "根室市周辺", "q": "神威岩 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/140828_Cape_Puyuni_Hokkaido_Japan02s5.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-8", "name": "神の子池", "area": "清里町", "q": "神の子池 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Kaminokoike_1.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-9", "name": "裏摩周展望台", "area": "清里町", "q": "裏摩周展望台 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-10", "name": "納沙布岬", "area": "根室市", "q": "納沙布岬 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappu.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-11", "name": "金刀比羅神社", "area": "根室市", "q": "金刀比羅神社 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappuLighthouse.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-12", "name": "本土最東端 納沙布岬", "area": "根室市", "q": "本土最東端 納沙布岬 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappu.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-13", "name": "ポンモイチャシ跡", "area": "根室市", "q": "ポンモイチャシ跡 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappu.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "place-14", "name": "開陽台", "area": "中標津町", "q": "開陽台 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Kaiyodai_1.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]}, {"key": "atsanupuri", "name": "アトサヌプリ", "area": "弟子屈町・川湯温泉", "q": "アトサヌプリ 硫黄山 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Io_(Atosanupuri).jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Iozan_Kawayu.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Mashu.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Kussharo_Lake.jpg?width=1400"]}, {"key": "mashu-third", "name": "摩周第三展望台", "area": "弟子屈町・摩周湖", "q": "摩周第三展望台 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Mashu.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/View_from_Lake_Mash%C5%AB_Observatory_-_Sep_10%2C_2007.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Kussharo_Lake.jpg?width=1400"]}, {"key": "akan-ainu-kotan", "name": "阿寒湖アイヌコタン", "area": "釧路市・阿寒湖温泉", "q": "阿寒湖アイヌコタン 北海道", "images": ["https://commons.wikimedia.org/wiki/Special:FilePath/Ainu_Kotan_Akan.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Akan.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Ainu_dance_Akan.jpg?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Akan_Lake_Hokkaido.jpg?width=1400"]}], "ja_names": ["愛冠岬", "湖畔展望台", "尻羽岬", "知床峠展望台", "野付半島", "トドワラ", "オシンコシンの滝", "神威岩", "神の子池", "裏摩周展望台", "納沙布岬", "金刀比羅神社", "本土最東端 納沙布岬", "ポンモイチャシ跡", "開陽台", "アトサヌプリ", "摩周第三展望台", "阿寒湖アイヌコタン"], "en_names": ["Aikappu Cape", "Lake-side Observatory", "Shirepa Cape", "Shiretoko Pass", "Notsuke Peninsula", "Todowara", "Oshinkoshin Falls", "Kamui Rock", "Lake Kaminoko", "Uramashu Observatory", "Cape Nosappu", "Konpira Shrine", "Japan’s Easternmost Point", "Ponmoi Chashi Site", "Kaiyodai", "Mount Atosanupuri", "Lake Mashu Third Observatory", "Lake Akan Ainu Kotan"], "areas": ["厚岸町", "弟子屈町・摩周湖", "釧路町", "斜里町・羅臼町", "別海町", "野付半島", "斜里町・知床", "根室市周辺", "清里町", "清里町", "根室市", "根室市", "根室市", "根室市", "中標津町", "弟子屈町・川湯温泉", "弟子屈町・摩周湖", "釧路市・阿寒湖温泉"], "descriptions": ["厚岸湾と太平洋を望む岬。海岸の景色を楽しめる東北海道の自然スポットです。", "摩周湖周辺の湖畔・展望エリア。訪問前に展望台の開放状況と道路情報をご確認ください。", "釧路町にある太平洋を望む岬。海岸線の眺望と静かな自然を楽しめます。", "知床横断道路沿いの展望地。羅臼岳などの山並みを望めます。道路の開通状況を確認して訪問してください。", "別海町に広がる細長い半島。海と湿地、野鳥など東北海道らしい自然が見られます。", "野付半島に残る立ち枯れ木の景観で知られる場所。自然環境を守りながら散策を楽しめます。", "知床を代表する滝のひとつ。道路から立ち寄りやすく、水量のある滝を間近に眺められます。", "根室周辺の海岸景観を楽しめるスポット。現地の案内表示とアクセス情報をご確認ください。", "清里町の森の中にある青い湧水池。自然環境を守り、遊歩道から景色をお楽しみください。", "摩周湖を別の角度から眺める展望台。天候により霧が出ることがあるため、視界と道路状況の確認がおすすめです。", "根室半島の先端にある岬。北方領土を望む景色と灯台で知られる場所です。", "根室市の金刀比羅神社。参拝の際は地域の案内や行事情報をご確認ください。", "日本本土最東端として知られる納沙布岬。日の出の名所としても知られています。", "根室半島に残るチャシ跡のひとつ。遺跡と周辺の自然景観に配慮して見学してください。", "中標津町の代表的な展望地。地平線まで続く牧草地と北海道らしい大景観を楽しめます。", "アトサヌプリは硫黄山とも呼ばれる活火山で、噴気孔から立ち上る白い噴煙と硫黄の香りが特徴です。遊歩道から火山活動の迫力を間近に感じられます。立入禁止区域には入らず、現地の案内に従って見学してください。", "摩周第三展望台は、摩周湖のカルデラや湖面の深い青色を高い位置から一望できる展望スポットです。天候や霧によって見え方が変わるため、晴れた日には特に雄大な景色を楽しめます。冬季の道路状況にもご注意ください。", "阿寒湖アイヌコタンは、アイヌ文化にふれられる集落です。木彫りなどの伝統工芸品の店や文化施設が並び、アイヌの歴史・暮らし・芸能について学べます。工芸品の制作風景や舞踊などを通して、地域に受け継がれる文化を体験できます。"], "images": {"愛冠岬": "https://commons.wikimedia.org/wiki/Special:FilePath/Akkeshi_Bay.JPG?width=1400", "湖畔展望台": "https://commons.wikimedia.org/wiki/Special:FilePath/View_from_Lake_Mash%C5%AB_Observatory_-_Sep_10%2C_2007.jpg?width=1400", "尻羽岬": "https://commons.wikimedia.org/wiki/Special:FilePath/140828_Cape_Puyuni_Hokkaido_Japan02s5.jpg?width=1400", "知床峠展望台": "https://commons.wikimedia.org/wiki/Special:FilePath/140828_Otoko-no-namida_Shiretoko_Peninsula_Hokkaido_Japan01s5.jpg?width=1400", "野付半島": "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "トドワラ": "https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "オシンコシンの滝": "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "神威岩": "https://commons.wikimedia.org/wiki/Special:FilePath/140828_Cape_Puyuni_Hokkaido_Japan02s5.jpg?width=1400", "神の子池": "https://commons.wikimedia.org/wiki/Special:FilePath/Kaminokoike_1.jpg?width=1400", "裏摩周展望台": "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400", "納沙布岬": "https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappu.jpg?width=1400", "金刀比羅神社": "https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappuLighthouse.jpg?width=1400", "本土最東端 納沙布岬": "https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappu.jpg?width=1400", "ポンモイチャシ跡": "https://commons.wikimedia.org/wiki/Special:FilePath/CapeNosappu.jpg?width=1400", "開陽台": "https://commons.wikimedia.org/wiki/Special:FilePath/Kaiyodai_1.jpg?width=1400", "アトサヌプリ": "https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Io_(Atosanupuri).jpg?width=1400", "摩周第三展望台": "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Mashu.jpg?width=1400", "阿寒湖アイヌコタン": "https://commons.wikimedia.org/wiki/Special:FilePath/Ainu_Kotan_Akan.jpg?width=1400"}, "backup": ["https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/OshinkoshinFalls.JPG?width=1400", "https://commons.wikimedia.org/wiki/Special:FilePath/Uramash%C5%AB.JPG?width=1400"]};
-// Reuse the original data-driven modal and gallery; only replace its content.
+
 destinationData.splice(0,destinationData.length,...P.places);
 for(const [lang,names] of [['ja',P.ja_names],['en',P.en_names],['zh',P.ja_names]]){
  const c=destinationCopy[lang]; c.names=names; c.area=P.areas; c.descriptions=P.descriptions;
@@ -2499,7 +2475,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
     original(lang);
     if(typeof applyDestinationLanguage==='function') applyDestinationLanguage(lang);
     const c=destinationCopy[lang]||destinationCopy.ja;
-    // Translate every news card, including image alt text and metadata.
+   
     const news={
       ja:[['イベント・フォトコンテスト','野鳥の聖地「知床ねむろ」フォトコンテスト2026','開催期間：2026年7月29日〜10月29日｜根室振興局公式 →'],['公式観光情報','開陽台の開館情報・季節のお知らせ','開館時間・施設情報｜中標津町公式 →'],['観光スポット情報','野付半島の自然・季節の見どころ','北海道公式観光サイトで確認 →']],
       en:[['Event · Photo Contest','Shiretoko Nemuro Photo Contest 2026','Dates: July 29–October 29, 2026 · Nemuro Subprefecture →'],['Official Tourism Information','Kaiyodai opening information and seasonal updates','Opening hours and facilities · Nakashibetsu Town →'],['Destination Information','Nature and seasonal highlights of Notsuke Peninsula','See Hokkaido’s official tourism site →']],
@@ -2511,131 +2487,69 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
       const t=card.querySelector('.news-tag'),h=card.querySelector('.news-title'),m=card.querySelector('.news-meta'),img=card.querySelector('img');
       if(t)t.textContent=tag;if(h)h.textContent=title;if(m)m.textContent=meta;if(img)img.alt=title;
     });
-    // Translate the destination modal's fixed labels and any open dialog.
+  
     const close=document.getElementById('destination-close');if(close)close.setAttribute('aria-label',c.close);
     const prev=document.querySelector('.destination-lightbox-prev'),next=document.querySelector('.destination-lightbox-next');if(prev)prev.setAttribute('aria-label',c.prev);if(next)next.setAttribute('aria-label',c.next);
     if(document.getElementById('destination-modal')?.classList.contains('open')) renderDestinationText(activeDestinationIndex);
   };
-  // Keep existing language buttons in sync on initial load too.
+  
   document.addEventListener('DOMContentLoaded',()=>setLang(currentLang||'ja'));
 })();
 </script>
 
 
 <script id="github-folder-photo-loader">
-/*
-  Load destination photos from the public GitHub repository.
-  The repository tree is requested once, rather than making one API request
-  for every destination folder. Folder names are matched flexibly so that
-  Japanese, romanized and common alternate folder names can all work.
-*/
+
 (async function loadDestinationPhotosFromGitHub(){
   const owner = 'MirzaevAladdin';
-  const repo = 'kaiyodai';
+  const repo = 'higashi-hokkaido.';
   const branch = 'main';
-  const imageExtensions = /\.(jpe?g|png|webp|gif|avif)$/i;
-  const cacheKey = 'higashiHokkaidoGithubImageTree_v2';
-  const cacheLifetime = 5 * 60 * 1000;
-
   const folderAliases = {
-    'place-3': ['知床峠展', '知床峠展望台', 'Shiretoko Pass', 'Shiretoko Pass Observatory'],
-    'place-12': ['本土最東端 納沙布岬', '納沙布岬', 'Cape Nosappu'],
-    'atsanupuri': ['アトサヌプリ', '硫黄山', 'Atosanupuri', 'Mount Io', 'Iozan'],
-    'mashu-third': ['摩周第三展望台', '摩周第三', 'Mashu Third Observatory', 'Mashu 3rd Observatory'],
-    'akan-ainu-kotan': ['阿寒湖アイヌコタン', 'アイヌコタン', '阿寒アイヌコタン', 'Ainu Kotan', 'Akan Ainu Kotan']
+    '知床峠展望台': '知床峠展',
+    '本土最東端 納沙布岬': '本土最東端 納沙布岬'
   };
+  const imageExtensions = /\.(jpe?g|png|webp|gif|avif)$/i;
 
-  const normalize = value => String(value || '')
-    .normalize('NFKC')
-    .toLocaleLowerCase()
-    .replace(/[\s　_\-・.()（）]/g, '');
-
-  function toRawUrl(path) {
-    return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/` +
-      path.split('/').map(encodeURIComponent).join('/');
-  }
-
-  async function getImageTree(){
-    try {
-      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-      if (cached && Date.now() - cached.time < cacheLifetime && Array.isArray(cached.files)) {
-        return cached.files;
-      }
-    } catch (_) { /* Storage may be disabled; continue with a fresh request. */ }
-
-    const url = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
+  async function listImages(folder) {
+    const url = `https://api.github.com/repos/${owner}/${repo}/contents/images/${encodeURIComponent(folder)}?ref=${branch}`;
     const response = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } });
-    if (!response.ok) throw new Error(`GitHub image index request failed: ${response.status}`);
-    const data = await response.json();
-    if (!Array.isArray(data.tree)) throw new Error('GitHub returned an unexpected repository tree.');
-
-    const files = data.tree
-      .filter(item => item.type === 'blob' && /^images\//i.test(item.path) && imageExtensions.test(item.path))
-      .map(item => item.path);
-
-    try { localStorage.setItem(cacheKey, JSON.stringify({ time: Date.now(), files })); }
-    catch (_) { /* The site still works when browser storage is unavailable. */ }
-    return files;
+    if (!response.ok) return [];
+    const files = await response.json();
+    if (!Array.isArray(files)) return [];
+    return files
+      .filter(file => file.type === 'file' && imageExtensions.test(file.name))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+      .map(file => file.download_url)
+      .filter(Boolean);
   }
 
   try {
     if (!Array.isArray(destinationData)) return;
-    const files = await getImageTree();
-    const folders = new Map();
+    const results = await Promise.all(destinationData.map(async place => {
+      const folder = folderAliases[place.name] || place.name;
+      const images = await listImages(folder);
+      return { place, images };
+    }));
 
-    files.forEach(path => {
-      const relative = path.replace(/^images\//i, '');
-      const parts = relative.split('/');
-      if (parts.length < 2) return;
-      const folder = parts.shift();
-      if (!folders.has(folder)) folders.set(folder, []);
-      folders.get(folder).push({ path, name: parts.join('/') });
+    results.forEach(({ place, images }) => {
+      if (images.length) place.images = images;
     });
 
-    folders.forEach(items => items.sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
-    ));
-
-    destinationData.forEach(place => {
-      const aliases = folderAliases[place.key] || [place.name];
-      const aliasSet = new Set(aliases.map(normalize));
-      let match = [...folders.keys()].find(folder => aliasSet.has(normalize(folder)));
-
-      // A second pass accepts folder names that contain the destination name,
-      // while avoiding overly broad matches for short names.
-      if (!match) {
-        match = [...folders.keys()].find(folder => aliases.some(alias => {
-          const a = normalize(alias), f = normalize(folder);
-          return a.length >= 5 && f.length >= 5 && (a.includes(f) || f.includes(a));
-        }));
-      }
-
-      if (match) {
-        const originalImages = Array.isArray(place.images) ? place.images.slice() : [];
-        const githubImages = folders.get(match).map(item => toRawUrl(item.path));
-        if (githubImages.length) {
-          place.images = githubImages;
-          place._fallbackImages = originalImages;
-        }
-      }
-    });
-
-    // Refresh existing destination cards after the GitHub image index is ready.
+   
     document.querySelectorAll('#destination-grid .destination-card').forEach((card, index) => {
       const place = destinationData[index];
       const image = card.querySelector('.exp-card-bg');
-      if (!place || !image || !place.images?.length) return;
+      if (!place || !image || !place.images || !place.images.length) return;
+      image.src = place.images[0];
       image.onerror = () => {
         image.onerror = null;
-        const fallback = place._fallbackImages?.[0];
-        if (fallback) image.src = fallback;
       };
-      image.src = place.images[0];
     });
 
-    // Refresh the gallery too if a destination dialog is already open.
+  
     const modal = document.getElementById('destination-modal');
-    if (modal && modal.classList.contains('open') && destinationData[activeDestinationIndex]?.images?.length) {
+    if (modal && modal.classList.contains('open') &&
+        destinationData[activeDestinationIndex]?.images?.length) {
       openDestination(activeDestinationIndex);
     }
   } catch (error) {
@@ -2684,6 +2598,232 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
     c.descriptions.push(...extra.descriptions);
   }
   if (typeof applyDestinationLanguage === 'function') applyDestinationLanguage(currentLang || 'ja');
+})();
+</script>
+
+
+<style id="destination-pagination-styles">
+  #destination-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  #destination-grid .destination-card { min-width: 0; }
+ 
+  .destination-pagination {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    margin: 30px auto 46px;
+    padding: 6px 0;
+    color: rgba(245,244,240,.88);
+    font-size: 14px;
+    letter-spacing: .06em;
+  }
+  .destination-page-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 52px;
+    width: 52px;
+    min-width: 52px;
+    height: 50px;
+    min-height: 50px;
+    padding: 0;
+    border: 1.5px solid rgba(214,181,109,.78);
+    border-radius: 14px;
+    background: rgba(17,17,17,.9);
+    color: #d6b56d;
+    font-size: 29px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background .2s ease, color .2s ease, transform .2s ease, opacity .2s ease;
+  }
+  .destination-page-button:hover:not(:disabled),
+  .destination-page-button:focus-visible:not(:disabled) {
+    background: #d6b56d;
+    color: #111;
+    outline: 2px solid rgba(214,181,109,.25);
+    outline-offset: 2px;
+  }
+  .destination-page-button:active:not(:disabled) { transform: scale(.95); }
+  .destination-page-button:disabled { opacity: .28; cursor: not-allowed; }
+  .destination-page-count {
+    min-width: 76px;
+    text-align: center;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 700px) {
+    #destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .destination-pagination { margin: 24px auto 38px; gap: 16px; padding: 8px 0; }
+    .destination-page-button {
+      flex-basis: 50px;
+      width: 50px;
+      min-width: 50px;
+      height: 48px;
+      min-height: 48px;
+      border-radius: 13px;
+      font-size: 28px;
+    }
+    .destination-page-count { min-width: 68px; font-size: 14px; }
+  }
+</style>
+<script id="destination-card-fixes-and-pagination">
+(() => {
+  const additions = [
+    {
+      key: 'place-shari-town',
+      name: '斜里町',
+      area: '斜里町・知床',
+      q: '斜里町 北海道',
+      images: ['https://commons.wikimedia.org/wiki/Special:FilePath/140828_Otoko-no-namida_Shiretoko_Peninsula_Hokkaido_Japan01s5.jpg?width=1400']
+    },
+    {
+      key: 'place-tsurui-village',
+      name: '鶴居村',
+      area: '鶴居村・釧路湿原',
+      q: '鶴居村 北海道',
+      images: ['https://commons.wikimedia.org/wiki/Special:FilePath/Kushiro_shitsugen_2.jpg?width=1400']
+    }
+  ];
+
+  const jaExtra = {
+    names: ['斜里町', '鶴居村'],
+    area: ['斜里町・知床', '鶴居村・釧路湿原'],
+    descriptions: [
+      '斜里町は知床半島の西側に位置し、オホーツク海や知床の自然を楽しめる町です。季節ごとの景色や地域の観光スポットを巡る拠点として親しまれています。',
+      '鶴居村は釧路湿原に隣接する自然豊かな村です。タンチョウの生息地として知られ、湿原や牧草地が広がる風景を楽しめます。野生動物には距離を保って観察してください。'
+    ]
+  };
+  const enExtra = {
+    names: ['Shari Town', 'Tsurui Village'],
+    area: ['Shari · Shiretoko', 'Tsurui · Kushiro Wetlands'],
+    descriptions: [
+      'Shari Town lies on the western side of the Shiretoko Peninsula, with access to the Sea of Okhotsk and the area’s remarkable natural scenery. It is a convenient base for exploring local seasonal highlights.',
+      'Tsurui Village is a nature-rich community beside the Kushiro Wetlands, known as a habitat for red-crowned cranes. Enjoy the wetlands and open pastureland while observing wildlife from a respectful distance.'
+    ]
+  };
+  const zhExtra = {
+    names: ['斜里町', '鹤居村'],
+    area: ['斜里町・知床', '鹤居村・钏路湿地'],
+    descriptions: [
+      '斜里町位于知床半岛西侧，可以欣赏鄂霍次克海及知床地区的自然风光，也是游览当地四季景点的便利据点。',
+      '鹤居村毗邻钏路湿地，自然环境优美，以丹顶鹤栖息地而闻名。这里有广阔的湿地与牧场景色，请与野生动物保持适当距离。'
+    ]
+  };
+
+  function applyFixes() {
+    if (typeof destinationData === 'undefined' || !Array.isArray(destinationData) || typeof destinationCopy === 'undefined') return false;
+
+    // Remove only the duplicate card explicitly requested; keep the regular 納沙布岬 card.
+    const removedIndex = destinationData.findIndex(p => p.name === '本土最東端 納沙布岬');
+    if (removedIndex >= 0) {
+      destinationData.splice(removedIndex, 1);
+      ['ja', 'en', 'zh'].forEach(lang => {
+        const c = destinationCopy[lang];
+        if (!c) return;
+        ['names', 'area', 'descriptions'].forEach(key => {
+          if (Array.isArray(c[key])) c[key].splice(removedIndex, 1);
+        });
+      });
+    }
+
+    
+    additions.forEach((place, offset) => {
+      if (destinationData.some(p => p.name === place.name)) return;
+      destinationData.push(place);
+      const idx = destinationData.length - 1;
+      const copies = { ja: jaExtra, en: enExtra, zh: zhExtra };
+      Object.entries(copies).forEach(([lang, extra]) => {
+        const c = destinationCopy[lang];
+        if (!c) return;
+        c.names.push(extra.names[offset]);
+        c.area.push(extra.area[offset]);
+        c.descriptions.push(extra.descriptions[offset]);
+      });
+    });
+
+    
+    const grid = document.getElementById('destination-grid');
+    if (!grid) return false;
+    let page = 0;
+    const pageSize = 6;
+    let controls = document.getElementById('destination-pagination');
+    if (!controls) {
+      controls = document.createElement('nav');
+      controls.id = 'destination-pagination';
+      controls.className = 'destination-pagination';
+      controls.setAttribute('aria-label', 'Destination cards pagination');
+      grid.insertAdjacentElement('afterend', controls);
+    }
+
+    const fallback = 'https://commons.wikimedia.org/wiki/Special:FilePath/Notsuke_peninsulas.JPG?width=1400';
+    function render() {
+      const totalPages = Math.max(1, Math.ceil(destinationData.length / pageSize));
+      page = Math.min(Math.max(0, page), totalPages - 1);
+      const start = page * pageSize;
+      const visible = destinationData.slice(start, start + pageSize);
+      grid.innerHTML = visible.map((d, localIndex) => {
+        const realIndex = start + localIndex;
+        const image = (d.images && d.images[0]) || fallback;
+        const safeImage = String(image).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        const safeName = String(d.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeArea = String(d.area || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<button class="exp-card destination-card" type="button" onclick="openDestination(${realIndex})">
+          <img class="exp-card-bg" src="${safeImage}" alt="${safeName}・東北海道" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">
+          <span class="exp-card-overlay"></span><span class="exp-arrow">↗</span>
+          <span class="exp-card-content"><span class="exp-name-ja">${safeArea}</span><span class="exp-name">${safeName}</span><span class="destination-hint">詳しく見る ↗</span></span>
+        </button>`;
+      }).join('');
+      controls.innerHTML = `
+        <button class="destination-page-button" type="button" aria-label="前の6件" ${page === 0 ? 'disabled' : ''}>‹</button>
+        <span class="destination-page-count">${page + 1} / ${totalPages}</span>
+        <button class="destination-page-button" type="button" aria-label="次の6件" ${page >= totalPages - 1 ? 'disabled' : ''}>›</button>`;
+      const buttons = controls.querySelectorAll('button');
+      buttons[0].addEventListener('click', () => { page--; render(); });
+      buttons[1].addEventListener('click', () => { page++; render(); });
+    }
+    render();
+
+   .
+    (async () => {
+      const owner = 'MirzaevAladdin';
+      const repo = 'higashi-hokkaido.';
+      const branch = 'main';
+      const aliases = { '知床峠展望台': '知床峠展' };
+      const ext = /\.(jpe?g|png|webp|gif|avif)$/i;
+      await Promise.all(destinationData.map(async place => {
+        const folder = aliases[place.name] || place.name;
+        try {
+          const url = `https://api.github.com/repos/${owner}/${repo}/contents/images/${encodeURIComponent(folder)}?ref=${branch}`;
+          const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+          if (!response.ok) return;
+          const files = await response.json();
+          if (!Array.isArray(files)) return;
+          const urls = files.filter(f => f.type === 'file' && ext.test(f.name))
+            .sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric:true}))
+            .map(f => f.download_url).filter(Boolean);
+          if (urls.length) place.images = urls;
+        } catch (e) {
+          console.warn('Photo folder unavailable:', folder, e);
+        }
+      }));
+      render();
+    })();
+    return true;
+  }
+
+  if (!applyFixes()) {
+    document.addEventListener('DOMContentLoaded', applyFixes, { once: true });
+  }
 })();
 </script>
 
