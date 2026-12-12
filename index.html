@@ -2367,7 +2367,7 @@ function applyDestinationLanguage(lang=currentLang||'ja'){
  const heading=document.querySelector('#experiences .exp-header h2');
  if(heading){heading.innerHTML= lang==='ja'?'訪れた場所':lang==='en'?'Places We<br><em style="font-style:italic;color:rgba(245,244,240,.6)">Have Visited</em>':'我们到访过的<br><em style="font-style:italic;color:rgba(245,244,240,.6)">地方</em>';}
  const sectionEyebrow=document.querySelector('#experiences .exp-header .eyebrow');if(sectionEyebrow)sectionEyebrow.textContent=c.sectionEyebrow;const intro=document.querySelector('#experiences .exp-intro');if(intro)intro.textContent=c.sectionSub;
- document.querySelectorAll('#destination-grid .destination-card').forEach((card,i)=>{const area=card.querySelector('.exp-name-ja'),name=card.querySelector('.exp-name'),hint=card.querySelector('.destination-hint');if(area)area.textContent=c.area[i];if(name)name.textContent=c.names[i];const image=card.querySelector('img');if(image)image.alt=c.names[i];if(hint)hint.textContent=c.hint;});
+ document.querySelectorAll('#destination-grid .destination-card').forEach((card,i)=>{const idx=Number(card.dataset.destinationIndex ?? i);const area=card.querySelector('.exp-name-ja'),name=card.querySelector('.exp-name'),hint=card.querySelector('.destination-hint');if(area)area.textContent=c.area[idx]||destinationData[idx]?.area||'';if(name)name.textContent=c.names[idx]||destinationData[idx]?.name||'';const image=card.querySelector('img');if(image)image.alt=(c.names[idx]||destinationData[idx]?.name||'')+'・東北海道';if(hint)hint.textContent=c.hint;});
  const labels=[['destination-map-link',c.links[0]],['destination-food-link',c.links[1]],['destination-stay-link',c.links[2]]];labels.forEach(([id,label])=>{const el=document.getElementById(id);if(el)el.textContent=label;});
  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};set('destination-eyebrow',c.eyebrow);set('destination-more-title',c.more);set('destination-note',c.note);set('destination-close','×');const close=document.getElementById('destination-close');if(close)close.setAttribute('aria-label',c.close);
  const prev=document.querySelector('.destination-lightbox-prev'),next=document.querySelector('.destination-lightbox-next');if(prev)prev.setAttribute('aria-label',c.prev);if(next)next.setAttribute('aria-label',c.next);
@@ -2375,7 +2375,8 @@ function applyDestinationLanguage(lang=currentLang||'ja'){
 }
 function renderDestinationText(index){const c=destinationCopy[currentLang]||destinationCopy.ja;const d=destinationData[index];document.getElementById('destination-modal-title').textContent=c.names[index];document.getElementById('destination-modal-description').textContent=c.descriptions[index];}
 function openDestination(index){
- const d=destinationData[index];const card=document.querySelectorAll('#destination-grid .destination-card')[index];if(!d||!card)return;
+ const d=destinationData[index];
+ if(!d || index < 0 || index >= destinationData.length) return;
  activeDestinationIndex=index;activeDestinationPhoto=0;renderDestinationText(index);
  const hero=document.getElementById('destination-modal-image');hero.src=d.images[0];hero.alt=(destinationCopy[currentLang]||destinationCopy.ja).names[index];hero.onclick=()=>openDestinationLightbox(0);
  const enc=encodeURIComponent(d.q);
@@ -2784,7 +2785,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
         const safeImage = String(image).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
         const safeName = String(d.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const safeArea = String(d.area || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return `<button class="exp-card destination-card" type="button" onclick="openDestination(${realIndex})">
+        return `<button class="exp-card destination-card" data-destination-index="${realIndex}" type="button" onclick="openDestination(${realIndex})">
           <img class="exp-card-bg" src="${safeImage}" alt="${safeName}・東北海道" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">
           <span class="exp-card-overlay"></span><span class="exp-arrow">↗</span>
           <span class="exp-card-content"><span class="exp-name-ja">${safeArea}</span><span class="exp-name">${safeName}</span><span class="destination-hint">詳しく見る ↗</span></span>
@@ -2797,32 +2798,47 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
       const buttons = controls.querySelectorAll('button');
       buttons[0].addEventListener('click', () => { page--; render(); });
       buttons[1].addEventListener('click', () => { page++; render(); });
+      if (typeof applyDestinationLanguage === 'function') applyDestinationLanguage(currentLang || 'ja');
     }
     render();
 
-    // Refresh photo lists for all destinations from this project's actual repository.
+    // Load all image paths from this repository in one GitHub API request.
+    // This avoids hitting GitHub's unauthenticated API rate limit with one request per folder.
     (async () => {
       const owner = 'MirzaevAladdin';
       const repo = 'higashi-hokkaido.';
       const branch = 'main';
-      const aliases = { '知床峠展望台': '知床峠展' };
+      const aliases = {
+        '知床峠展望台': '知床峠展',
+        '摩周第三展望台': '摩周第三展望台',
+        '阿寒湖アイヌコタン': '阿寒湖アイヌコタン'
+      };
       const ext = /\.(jpe?g|png|webp|gif|avif)$/i;
-      await Promise.all(destinationData.map(async place => {
-        const folder = aliases[place.name] || place.name;
-        try {
-          const url = `https://api.github.com/repos/${owner}/${repo}/contents/images/${encodeURIComponent(folder)}?ref=${branch}`;
-          const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-          if (!response.ok) return;
-          const files = await response.json();
-          if (!Array.isArray(files)) return;
-          const urls = files.filter(f => f.type === 'file' && ext.test(f.name))
-            .sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric:true}))
-            .map(f => f.download_url).filter(Boolean);
-          if (urls.length) place.images = urls;
-        } catch (e) {
-          console.warn('Photo folder unavailable:', folder, e);
+      const encodePath = path => path.split('/').map(encodeURIComponent).join('/');
+      try {
+        const treeUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
+        const response = await fetch(treeUrl, { headers: { Accept: 'application/vnd.github+json' } });
+        if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+        const data = await response.json();
+        if (data.truncated) console.warn('GitHub image tree was truncated; some photos may be unavailable.');
+        const files = (data.tree || []).filter(item => item.type === 'blob' && ext.test(item.path));
+        const folderMap = new Map();
+        for (const file of files) {
+          if (!file.path.startsWith('images/')) continue;
+          const parts = file.path.split('/');
+          if (parts.length < 3) continue;
+          const folder = parts[1];
+          if (!folderMap.has(folder)) folderMap.set(folder, []);
+          folderMap.get(folder).push(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodePath(file.path)}`);
         }
-      }));
+        for (const place of destinationData) {
+          const folder = aliases[place.name] || place.name;
+          const photos = folderMap.get(folder);
+          if (photos && photos.length) place.images = photos;
+        }
+      } catch (error) {
+        console.warn('Could not load images from the images folder:', error);
+      }
       render();
     })();
     return true;
