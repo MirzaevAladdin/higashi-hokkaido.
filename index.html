@@ -2312,8 +2312,7 @@ resetHeroVisual();
     });
 
     document.body.classList.add('page-mode');
-    // Always start each tab at its own top and restore the hero's original
-    // vertical position before the browser paints the new page.
+
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     const heroContent = document.querySelector('.hero-content');
     if (heroContent) {
@@ -2489,7 +2488,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
     original(lang);
     if(typeof applyDestinationLanguage==='function') applyDestinationLanguage(lang);
     const c=destinationCopy[lang]||destinationCopy.ja;
-    // Translate every news card, including image alt text and metadata.
+    
     const news={
       ja:[['イベント・フォトコンテスト','野鳥の聖地「知床ねむろ」フォトコンテスト2026','開催期間：2026年7月29日〜10月29日｜根室振興局公式 →'],['公式観光情報','開陽台の開館情報・季節のお知らせ','開館時間・施設情報｜中標津町公式 →'],['観光スポット情報','野付半島の自然・季節の見どころ','北海道公式観光サイトで確認 →']],
       en:[['Event · Photo Contest','Shiretoko Nemuro Photo Contest 2026','Dates: July 29–October 29, 2026 · Nemuro Subprefecture →'],['Official Tourism Information','Kaiyodai opening information and seasonal updates','Opening hours and facilities · Nakashibetsu Town →'],['Destination Information','Nature and seasonal highlights of Notsuke Peninsula','See Hokkaido’s official tourism site →']],
@@ -2799,8 +2798,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
       if(bs[1]) bs[1].setAttribute('aria-label',d.pageNext);
     }
   }
-  // The pagination script redraws cards after every page change. Re-apply the
-  // selected language after each redraw and use each card's real data index.
+  
   if(typeof applyDestinationLanguage==='function'){
     const previousApply=applyDestinationLanguage;
     applyDestinationLanguage=function(lang){
@@ -2847,8 +2845,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
 
 <script id="destination-modal-language-final-fix">
 (() => {
-  // Keep the Todowara modal description in sync with the selected language.
-  // This final override runs after all destination data and translations load.
+
   const translations = {
     en: 'Todowara is known for its weathered, dead trees standing along the shore of Notsuke Peninsula. The land is gradually sinking, and the sea has reclaimed parts of the coast over time. This unusual landscape shows the effects of coastal change. Please stay on designated paths to help protect the fragile environment.',
     zh: '托多瓦拉以野付半岛海岸边逐渐枯死、挺立的树木景观而闻名。这里的土地正在缓慢下沉，海洋也在岁月中逐渐侵蚀海岸。这片独特的风景展现了海岸环境的变化。请沿指定步道游览，共同保护脆弱的自然环境。'
@@ -2868,7 +2865,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
     const copy = destinationCopy[lang] || destinationCopy.ja;
     const index = activeDestinationIndex;
 
-    // Explicitly restore the missing Todowara translations.
+    
     if (index === 5 && lang !== 'ja') {
       copy.descriptions[5] = translations[lang];
     }
@@ -2899,8 +2896,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
     if (close && copy.close) close.setAttribute('aria-label', copy.close);
   }
 
-  // Ensure opening a destination and changing the language both refresh the
-  // visible modal after the original site handlers have completed.
+
   if (typeof window.openDestination === 'function') {
     const originalOpenDestination = window.openDestination;
     window.openDestination = function(index) {
@@ -3022,7 +3018,7 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
       };
     });
 
-    // Point the non-card editorial images at the matching GitHub folders too.
+    
     const editorialImages = [
       ['.about-img-main', '尻羽岬'], ['.about-img-accent', '開陽台'],
       ['.season-bg[alt*="春"]', 'オシンコシンの滝'],
@@ -3039,13 +3035,13 @@ if(typeof applyDestinationLanguage==='function')applyDestinationLanguage(current
       if (image && url) image.src = url;
     });
 
-    // Keep the lightbox gallery on GitHub-hosted photos as well.
+    
     if (typeof scenicGallery !== 'undefined' && Array.isArray(scenicGallery)) {
       const galleryNames = ['愛冠岬','湖畔展望台','尻羽岬','知床峠展望台','野付半島','オシンコシンの滝'];
       scenicGallery.splice(0, scenicGallery.length, ...galleryNames.map(fallbackFor).filter(Boolean));
     }
 
-    // If a destination modal was already open while photos were loading, refresh it.
+   
     const modal = document.getElementById('destination-modal');
     if (modal && modal.classList.contains('open') && typeof openDestination === 'function') {
       openDestination(activeDestinationIndex);
