@@ -1881,7 +1881,7 @@ window.addEventListener('resize', () => {
     setTimeout(() => {
       iframe.src = url;
       iframe.onload = () => { iframe.style.opacity = '1'; };
-      // Fallback in case onload doesn't fire
+      
       setTimeout(() => { iframe.style.opacity = '1'; }, 1500);
     }, 300);
   }
